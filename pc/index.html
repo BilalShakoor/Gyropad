@@ -159,6 +159,13 @@
   .onphone b { color: var(--brand-pale); }
   body.is-phone .onphone { display: block; }
 
+  /* iPhone and iPad: Google Play is no use there, so that button goes. The
+     App Store button stays hidden until APP_STORE_LIVE is set to true in the
+     script below; then only iPhone and iPad visitors see it. */
+  body.is-ios #gp { display: none; }
+  .btn-appstore { display: none; }
+  body.appstore-live.is-ios .btn-appstore { display: inline-flex; }
+
   /* The two used to swap emphasis here: on a phone the Windows installer
      is the thing that cannot be used, so the Play button took the gradient
      and the PC button went grey.
@@ -395,7 +402,7 @@
           <p>Click <kbd>More info</kbd>, then <kbd>Run anyway</kbd>.</p>
           <p>The one thing worth checking is that you got the file from this page.
              The button below downloads straight from the project's own GitHub
-             releases &mdash; never from a mirror or an advert.</p>
+             releases, never from a mirror or an advert.</p>
         </div>
       </section>
 
@@ -410,7 +417,7 @@
              in an instant; a screen reader announcing only "Get Phone App"
              would leave someone with no idea they are about to be handed
              to the Play Store. The label says it; the button stays short. -->
-        <a class="btn btn-play"
+        <a class="btn btn-play" id="gp"
            aria-label="Get the phone app on Google Play"
            href="https://play.google.com/store/apps/details?id=com.sharperstudio.gyropad">
           <!-- The Play mark: one triangle creased into four, drawn as four
@@ -426,6 +433,12 @@
             <path fill="#FFCE00" d="M13.8 12 17.6 9.8 21.4 12 17.6 14.2Z"/>
           </svg>
           <span>Get Phone App</span>
+        </a>
+        <!-- The iPhone app. Hidden until APP_STORE_LIVE is true in the script. -->
+        <a class="btn btn-play btn-appstore"
+           aria-label="Get the iPhone app on the App Store"
+           href="https://apps.apple.com/app/id6848052278">
+          <span>Get iPhone App</span>
         </a>
 
         <div class="onphone">
@@ -443,7 +456,7 @@
         <li><b>Run the installer on your PC</b>
           <span>No administrator password needed. It installs just for you.</span></li>
         <li><b>Put both devices on the same Wi-Fi</b>
-          <span>Or plug the phone in and turn on USB tethering &mdash; Gyropad works over the cable too.</span></li>
+          <span>Or use a cable. On iPhone, install Apple's free Apple Devices app on the PC from the Microsoft Store, then plug the iPhone in. On Android, plug the phone in and turn on USB tethering.</span></li>
         <li><b>Open Gyropad on your phone and tap Connect</b>
           <span>Your PC appears in the list by name. Tap it once and you're driving.</span></li>
       </ol>
@@ -460,6 +473,17 @@
 
 <script>
   (function () {
+    // ---- which phone -------------------------------------------------------
+    // Set APP_STORE_LIVE to true once the iPhone app is live on the App Store.
+    var APP_STORE_LIVE = false;
+    try {
+      var ua = navigator.userAgent;
+      // iPadOS Safari says "Macintosh"; touch points give it away.
+      if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1))
+        document.body.classList.add('is-ios');
+      if (APP_STORE_LIVE) document.body.classList.add('appstore-live');
+    } catch (e) { }
+
     // ---- a phone cannot use a Windows installer -----------------------
     // Coarse pointer plus a narrow viewport is a good enough test: being
     // wrong costs a visible note, not a broken page, and the button still
