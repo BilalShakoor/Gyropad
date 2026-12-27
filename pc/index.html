@@ -351,6 +351,55 @@
        two equals it would read as a caption for both. */
     .cta .meta { flex: 1 0 100%; margin-top: 2px; }
   }
+  /* ---- before-you-install pop-up ------------------------------------------
+     Opens when Download for Windows is pressed on a computer. It names the
+     two Windows screens a new user meets, the one click that gets past each,
+     and why each is there. The download then starts by itself after an
+     eight-second countdown, long enough to read the two points; the button
+     stays as a manual fallback once it has started. */
+  .pre { border: 1px solid var(--stroke); border-radius: 22px; padding: 0;
+         background: var(--surface-hi); color: var(--ink);
+         width: min(480px, calc(100% - 32px)); max-width: calc(100vw - 32px); box-sizing: border-box;
+         box-shadow: 0 30px 90px -24px rgba(0, 0, 0, .85); }
+  .pre::backdrop { background: rgba(6, 4, 10, .74); }
+  .pre[open] { animation: pre-in .22s ease-out; }
+  @keyframes pre-in { from { opacity: 0; transform: translateY(8px) scale(.985); } }
+  .pre-in { padding: 28px 28px 22px; text-align: left; }
+  .pre h3 { margin: 0 0 18px; font-size: 22px; letter-spacing: .005em; outline: none; }
+  .pre-steps { list-style: none; margin: 0 0 22px; padding: 0; counter-reset: pre; }
+  .pre-steps li { position: relative; padding-left: 44px; margin: 0 0 18px;
+                  counter-increment: pre; line-height: 1.55; color: var(--ink-dim);
+                  font-size: 16px; }
+  .pre-steps li:last-child { margin-bottom: 0; }
+  .pre-steps li::before { content: counter(pre); position: absolute; left: 0; top: 0;
+                          width: 28px; height: 28px; border-radius: 50%;
+                          border: 1px solid var(--stroke); color: var(--brand-pale);
+                          display: grid; place-items: center; font-size: 14px; font-weight: 600; }
+  .pre-steps b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
+  .pre-steps a { color: var(--brand-pale); }
+
+  /* The countdown button: a quiet outline that fills with the brand colour
+     over the eight seconds, then becomes the ordinary download button. */
+  .pre-go { position: relative; overflow: hidden; display: block; max-width: none;
+            text-align: center; background: var(--surface); box-shadow: none;
+            border-color: var(--stroke); color: var(--ink); pointer-events: none; }
+  .pre-go .fill { position: absolute; inset: 0; width: 0;
+                  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-lit) 100%); }
+  .pre-go .fill { transition: width .1s linear; }
+  .pre-go .label { position: relative; }
+  .pre-go .n { display: inline-block; min-width: 1ch; font-variant-numeric: tabular-nums; }
+  .pre-go.ready { pointer-events: auto; border-color: var(--brand-pale);
+                  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-lit) 100%); }
+  .pre-go.ready .fill { display: none; }
+  .pre-later { display: block; margin: 12px auto 0; background: none; border: 0;
+               color: var(--ink-dim); font: inherit; font-size: 15px; cursor: pointer; }
+  .pre-later:hover { color: var(--ink); }
+  .pre-from { margin: 14px 0 0; font-size: 13px; color: var(--ink-dim); text-align: center; }
+  @media (prefers-reduced-motion: reduce) {
+    .pre[open] { animation: none; }
+    .pre-go .fill { transition: none; }
+  }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -411,7 +460,7 @@
            href="https://github.com/BilalShakoor/Gyropad/releases/latest/download/Gyropad-PC-Setup.exe">
            Download for Windows
         </a>
-        <p class="meta">Free &middot; Windows 10 and 11 &middot; about 16 MB</p>
+        <p class="meta">Free &middot; Windows 10 and 11 &middot; about 76 MB</p>
         <!-- aria-label, because the visible words no longer say where this
              goes. Sighted visitors read the destination off the Play mark
              in an instant; a screen reader announcing only "Get Phone App"
@@ -454,7 +503,7 @@
       <h2>Setting it up</h2>
       <ol>
         <li><b>Run the installer on your PC</b>
-          <span>No administrator password needed. It installs just for you.</span></li>
+          <span>Windows asks for permission once, then Gyropad sets everything up for you.</span></li>
         <li><b>Put both devices on the same Wi-Fi</b>
           <span>Or use a cable. On iPhone, install Apple's free Apple Devices app on the PC from the Microsoft Store, then plug the iPhone in. On Android, plug the phone in and turn on USB tethering.</span></li>
         <li><b>Open Gyropad on your phone and tap Connect</b>
@@ -470,6 +519,87 @@
   </footer>
 
 </div>
+
+<dialog class="pre" id="pre" aria-labelledby="pre-title">
+  <div class="pre-in">
+    <h3 id="pre-title" tabindex="-1" autofocus>Before you install</h3>
+    <ol class="pre-steps">
+      <li><b>&ldquo;Windows protected your PC&rdquo;</b>
+          Click <kbd>More info</kbd>, then <kbd>Run anyway</kbd>. Windows shows this
+          because Gyropad is not signed with a paid Microsoft certificate yet. Want to
+          check it yourself? Scan the file on
+          <a href="https://www.virustotal.com" target="_blank" rel="noopener">VirusTotal</a>
+          or with your own antivirus.</li>
+      <li><b>&ldquo;Do you want to allow this app to make changes?&rdquo;</b>
+          Click <kbd>Yes</kbd>. Gyropad asks once, so it can set everything up for you
+          in one go: the controller drivers, Microsoft .NET and the firewall rule your
+          phone needs.</li>
+    </ol>
+    <a class="btn pre-go" id="pre-dl" aria-disabled="true"
+       href="https://github.com/BilalShakoor/Gyropad/releases/latest/download/Gyropad-PC-Setup.exe">
+      <span class="fill"></span>
+      <span class="label" id="pre-label">Your download starts in <span class="n" id="pre-n">8</span></span>
+    </a>
+    <p class="sr-only" id="pre-say" aria-live="polite"></p>
+    <button type="button" class="pre-later" id="pre-no">Not now</button>
+    <p class="pre-from">Downloads straight from Gyropad&rsquo;s own GitHub releases.</p>
+  </div>
+</dialog>
+
+<script>
+  // ---- before-you-install pop-up -----------------------------------------
+  // On a computer, Download for Windows opens the pop-up and an eight-second
+  // countdown; at zero the download starts by itself and the button turns
+  // into "Didn't start? Download again". Closing it cancels the countdown.
+  // Phones keep "Send this link to my PC".
+  (function () {
+    var d = document.getElementById('pre'), b = document.getElementById('dl');
+    if (!d || !b || !d.showModal) return;
+    var go = document.getElementById('pre-dl'), n = document.getElementById('pre-n'),
+        label = document.getElementById('pre-label'), say = document.getElementById('pre-say'),
+        timer = null, SECONDS = 8;
+
+    function reset() {
+      clearInterval(timer); timer = null;
+      go.classList.remove('counting', 'ready');
+      go.querySelector('.fill').style.width = '0';
+      go.setAttribute('aria-disabled', 'true');
+      label.innerHTML = 'Your download starts in <span class="n" id="pre-n">' + SECONDS + '</span>';
+      n = document.getElementById('pre-n');
+      say.textContent = '';
+    }
+
+    function start() {
+      reset();
+      var began = Date.now(), last = SECONDS, fill = go.querySelector('.fill');
+      say.textContent = 'Your download starts in ' + SECONDS + ' seconds.';
+      go.classList.add('counting');
+      timer = setInterval(function () {
+        var t = (Date.now() - began) / 1000, left = Math.max(0, Math.ceil(SECONDS - t));
+        fill.style.width = Math.min(100, t / SECONDS * 100) + '%';
+        if (left !== last && left > 0) { last = left; n.textContent = left; }
+        if (t < SECONDS) return;
+        clearInterval(timer); timer = null;
+        go.classList.remove('counting');
+        go.classList.add('ready');
+        go.removeAttribute('aria-disabled');
+        label.textContent = 'Didn\u2019t start? Download again';
+        say.textContent = 'Your download has started.';
+        window.location.href = go.href;
+      }, 100);
+    }
+
+    b.addEventListener('click', function (e) {
+      if (document.body.classList.contains('is-phone')) return;
+      e.preventDefault();
+      d.showModal();
+      start();
+    });
+    document.getElementById('pre-no').addEventListener('click', function () { d.close(); });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    d.addEventListener('close', reset);
+  })();
+</script>
 
 <script>
   (function () {
